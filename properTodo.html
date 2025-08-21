@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Simple Todo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            display: flex;
+            height: 200vh;
+            justify-content: center;
+            align-items: center;
+            font-family: 'raleway';
+        }
+
+        .todo-container {
+            height: 600px;
+            width: 400px;
+            background-color: rgb(225, 243, 237);
+            padding: 16px;
+            text-align: center;
+            border-radius: 20px;
+            border: 1px rgb(56, 194, 61) solid;
+        }
+
+        input {
+            padding: 8px 12px;
+            border: 1px solid #aaa;
+            border-radius: 6px;
+            outline: none;
+            font-size: 14px;
+            font-family: 'raleway';
+
+        }
+
+        input:focus {
+            border-color: rgb(56, 194, 61);
+            box-shadow: 0 0 4px rgb(56, 194, 61);
+        }
+
+        button {
+            margin: 12px;
+            padding-left: 14px;
+            padding-right: 14px;
+            padding-top: 8px;
+            padding-bottom: 8px;
+            border: none;
+            box-shadow: 3px;
+            border-radius: 8px;
+            background-color: rgb(250, 230, 160);
+            color: black;
+            font-family: 'raleway';
+
+        }
+
+        button:hover {
+            margin: 12px;
+            padding-left: 14px;
+            padding-right: 14px;
+            padding-top: 8px;
+            padding-bottom: 8px;
+            border: none;
+            box-shadow: 3px;
+            border-radius: 8px;
+            background-color: rgb(18, 78, 59);
+            color: white;
+            font-family: 'raleway';
+
+        }
+
+        #notes div {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 400px;
+            text-align: center;
+        }
+
+        #notes div .custom-input {
+            flex: 1;
+            margin-right: 8px;
+            background-color: white;
+            padding: 12px;
+            height: 15px;
+            border-right: 1px green solid;
+            border-radius: 12px;
+            width: 250px;
+            text-align: center;
+            justify-content: center;
+
+        }
+
+        #notes div button {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        #notes div button:hover {
+            background-color: #d32f2f;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="todo-container">
+        <h2>Better Todo</h2>
+        <input><button>Add</button><br>
+        <div id="notes">
+
+        </div>
+    </div>
+
+    <script>
+        const KEY = 'todos';
+        let inputSelector = document.querySelector('input');
+        let notesSelector = document.querySelector('#notes');
+        let storedData = localStorage.getItem(KEY);
+        let todoArr = storedData ? JSON.parse(storedData) : [];
+
+
+
+
+        let addTodo = (text) => {
+            console.log('todo added');
+            let paraElement = document.createElement('div');
+            let deleteBtn = document.createElement('button');
+            deleteBtn.innerText = 'Delete'; // Add text to button
+            paraElement.classList.add('custom-input');
+            if (text !== null && text !== '') {
+                let wrapperDiv = document.createElement('div');
+
+                paraElement.innerText = text;
+                wrapperDiv.append(paraElement, deleteBtn);
+                wrapperDiv.style.display = 'flex';
+
+                notesSelector.append(wrapperDiv);
+            }
+
+        }
+
+        for (todo of todoArr) {
+            addTodo(todo);
+        }
+
+        document.querySelector('button').addEventListener('click', event => {
+            console.log('button is fired');
+            addTodo(inputSelector.value);
+            todoArr.push(inputSelector.value);
+            localStorage.setItem(KEY, JSON.stringify(todoArr));
+            inputSelector.value = '';
+
+        });
+
+
+        notesSelector.addEventListener('click', event => {
+            if (event.target.tagName === 'BUTTON') {
+                let wrapperDiv = event.target.parentElement;  // The wrapper
+                let todoText = wrapperDiv.firstElementChild.innerText;  // The text inside .custom-input
+                console.log('Todo Text:', todoText);
+                todoArr = todoArr.filter((todo, index, arr) => {
+                    return todo.toLowerCase() !== todoText.toLowerCase();
+                }
+
+                );
+                console.log('todo'+todoArr);
+                localStorage.setItem(KEY, JSON.stringify(todoArr));
+                wrapperDiv.remove();
+            }
+        });
+
+
+    </script>
+</body>
+
+</html>
